@@ -14,6 +14,14 @@ ADMIN_ROLE_ID = int(os.getenv("ADMIN_ROLE_ID", "1003156847475314750"))
 PARTICIPANT_ROLE_ID = int(os.getenv("PARTICIPANT_ROLE_ID", "1573531215129219182"))
 PORT = int(os.getenv("PORT", "10000"))
 
+# Invite DM settings (edit these values for your server).
+INVITE_MESSAGE = os.getenv(
+    "INVITE_MESSAGE",
+    "Hey! Join Cricket Avengers to enjoy matches, tournaments, and a friendly cricket community.",
+)
+SERVER_INVITE_LINK = os.getenv("SERVER_INVITE_LINK", "")
+CRICKET_AVENGERS_BOT_LINK = os.getenv("CRICKET_AVENGERS_BOT_LINK", "")
+
 if not DISCORD_TOKEN:
     token_like = sorted(
         key for key in os.environ if "TOKEN" in key.upper() or "DISCORD" in key.upper()

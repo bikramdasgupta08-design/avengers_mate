@@ -442,6 +442,105 @@ async def alert(
 
 
 # --------------------------------------------------------------------------- #
+# /invite
+# --------------------------------------------------------------------------- #
+@tree.command(
+    name="invite",
+    description="DM a server invite to selected members (official server only)",
+    guild=GUILD,
+)
+@app_commands.describe(
+    member1="Member 1",
+    member2="Member 2",
+    member3="Member 3",
+    member4="Member 4",
+    member5="Member 5",
+    member6="Member 6",
+    member7="Member 7",
+    member8="Member 8",
+    member9="Member 9",
+    member10="Member 10",
+)
+@app_commands.check(is_admin)
+async def invite(
+    interaction: discord.Interaction,
+    member1: discord.Member = None,
+    member2: discord.Member = None,
+    member3: discord.Member = None,
+    member4: discord.Member = None,
+    member5: discord.Member = None,
+    member6: discord.Member = None,
+    member7: discord.Member = None,
+    member8: discord.Member = None,
+    member9: discord.Member = None,
+    member10: discord.Member = None,
+) -> None:
+    await interaction.response.defer(ephemeral=True)
+
+    members = [
+        member for member in
+        (member1, member2, member3, member4, member5,
+         member6, member7, member8, member9, member10)
+        if member is not None
+    ]
+    # Remove duplicates while keeping order.
+    seen = set()
+    unique_members = []
+    for member in members:
+        if member.id in seen or member.bot:
+            continue
+        seen.add(member.id)
+        unique_members.append(member)
+    members = unique_members
+
+    if not members:
+        await send_private(interaction, "Pick at least one member (bots are skipped).")
+        return
+
+    if not config.SERVER_INVITE_LINK and not config.CRICKET_AVENGERS_BOT_LINK:
+        await send_private(
+            interaction,
+            "Invite links are not set. Add SERVER_INVITE_LINK and/or "
+            "CRICKET_AVENGERS_BOT_LINK in Render env vars or config.py.",
+        )
+        return
+
+    sent, failed = 0, 0
+    for member in members:
+        lines = [
+            member.mention,
+            config.INVITE_MESSAGE,
+        ]
+        if config.SERVER_INVITE_LINK:
+            lines.append(f"Server invite: {config.SERVER_INVITE_LINK}")
+        if config.CRICKET_AVENGERS_BOT_LINK:
+            lines.append(f"Cricket Avengers bot: {config.CRICKET_AVENGERS_BOT_LINK}")
+        lines.append("If you don't want messages like this, you can ignore this DM.")
+        dm_text = "\n\n".join(lines)
+
+        try:
+            await member.send(
+                dm_text,
+                allowed_mentions=discord.AllowedMentions(
+                    users=True, roles=False, everyone=False
+                ),
+            )
+            sent += 1
+        except (discord.Forbidden, discord.HTTPException):
+            failed += 1
+
+        # Small delay to avoid bursty sends.
+        if member is not members[-1]:
+            await asyncio.sleep(2)
+
+    await send_private(
+        interaction,
+        f"Invite DM complete. Sent: {sent}, failed: {failed}. "
+        "Only manually selected members were messaged.",
+    )
+
+
+# --------------------------------------------------------------------------- #
 # /timer
 # --------------------------------------------------------------------------- #
 async def run_alarm(delay: float, when: datetime, target: str, channel, setter: str) -> None:
