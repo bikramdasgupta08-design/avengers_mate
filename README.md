@@ -63,32 +63,27 @@ __pycache__/
 *.pyc
 ```
 
-## 3. Render deployment
+## 3. Hosting (Fadehost / Render)
 
-1. Go to [Render Dashboard](https://dashboard.render.com) → **New + → Web Service**.
-2. Connect your GitHub repo.
-3. Settings:
-   - **Runtime:** Python
-   - **Build Command:** `pip install -r requirements.txt`
-   - **Start Command:** `python bot.py`
-   - **Plan:** Free (or paid if you want timers to never miss)
-4. Add environment variables:
+**Start command:** `python bot.py`  
+**Install command:** `pip install -r requirements.txt`
 
-   | Key | Value |
-   |---|---|
-   | `DISCORD_TOKEN` | Your bot token (keep this secret) |
-   | `GUILD_ID` | `1557035700287836170` |
-   | `ADMIN_ROLE_ID` | `1003156847475314750` |
-   | `PARTICIPANT_ROLE_ID` | `1573531215129219182` |
-   | `INVITE_MESSAGE` | Optional invite text used by `/invite` |
-   | `SERVER_INVITE_LINK` | Your Discord server invite link |
-   | `CRICKET_AVENGERS_BOT_LINK` | Cricket Avengers bot/app link |
+Add these environment variables in your host panel:
 
-   You can set these manually in Render's dashboard, or use the `render.yaml` Blueprint in this folder to prefill the IDs.
+| Key | Value |
+|---|---|
+| `DISCORD_TOKEN` | Your bot token (keep this secret) |
+| `GUILD_ID` | `1557035700287836170` |
+| `ADMIN_ROLE_ID` | `1003156847475314750` |
+| `PARTICIPANT_ROLE_ID` | `1573531215129219182` |
+| `INVITE_MESSAGE` | Optional invite text used by `/invite` |
+| `SERVER_INVITE_LINK` | Your Discord server invite link |
+| `CRICKET_AVENGERS_BOT_LINK` | Cricket Avengers bot/app link |
 
-   If the bot says `unknown-role`, the `ADMIN_ROLE_ID` doesn't match a real role in your server. Turn on Discord Developer Mode, right-click the admin role → **Copy ID**, and put that value in Render. Then restart the service.
-
-5. Create the service. Render will run the bot and keep port `10000` (or its own `PORT`) alive via a tiny `/health` page.
+Notes:
+- The bot also runs a tiny `/` health page on `PORT` (default `10000`). If Fadehost doesn't need it, it's harmless.
+- If you use Render, `render.yaml` in this folder can prefill the IDs.
+- If the bot says `unknown-role`, the `ADMIN_ROLE_ID` doesn't match a real role in your server. Copy the role ID in Discord Developer Mode and set it in your host's env vars, then restart.
 
 ## 4. Invite the bot
 

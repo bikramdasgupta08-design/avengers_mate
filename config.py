@@ -38,8 +38,8 @@ if not DISCORD_TOKEN:
     )
     print(f"Token-related env vars seen by the bot: {token_like or '(none)'}")
     raise RuntimeError(
-        "DISCORD_TOKEN is missing. In Render, add Environment Variable with Key exactly "
-        "DISCORD_TOKEN and Value = your bot token. Then restart the service."
+        "DISCORD_TOKEN is missing. Add an environment variable named DISCORD_TOKEN "
+        "with your bot token in your host panel, then restart the service."
     )
 
 
