@@ -501,9 +501,13 @@ async def invite(interaction: discord.Interaction, user_ids: str) -> None:
         if user is None:
             try:
                 user = await bot.fetch_user(user_id)
-            except (discord.NotFound, discord.HTTPException):
+            except discord.NotFound:
                 failed += 1
-                failed_ids.append(str(user_id))
+                failed_ids.append(f"{user_id} (not found)")
+                continue
+            except discord.HTTPException:
+                failed += 1
+                failed_ids.append(f"{user_id} (lookup error)")
                 continue
 
         if user.bot:
@@ -525,16 +529,19 @@ async def invite(interaction: discord.Interaction, user_ids: str) -> None:
                 ),
             )
             sent += 1
-        except (discord.Forbidden, discord.HTTPException):
+        except discord.Forbidden:
             failed += 1
-            failed_ids.append(str(user_id))
+            failed_ids.append(f"{user_id} (DMs closed/blocked)")
+        except discord.HTTPException:
+            failed += 1
+            failed_ids.append(f"{user_id} (send error)")
 
         if index < len(ids) - 1:
             await asyncio.sleep(2)
 
     details = f"Invite DM complete. Sent: {sent}, failed: {failed}."
     if failed_ids:
-        details += " Failed IDs: " + ", ".join(failed_ids[:10])
+        details += " Failed: " + ", ".join(failed_ids[:10])
     await send_private(interaction, details)
 
 
