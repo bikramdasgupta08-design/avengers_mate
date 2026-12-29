@@ -13,7 +13,7 @@ A simple tournament helper bot for one Discord server, built with Python + disco
 | `/tremove` | Pick a member to remove from the list and take the tournament role off them. |
 | `/treset` | Remove the active tournament role from every member who has it (full tournament reset). |
 | `/alert` | Write a tournament name + message and pick up to 10 members. Each member gets a DM that pings them by username, shows the tournament name, then the message. Nothing is posted or pinged in the server. Run it again for the next batch of 10. |
-| `/invite` | DM a pre-set server invite + Cricket Avengers bot link to up to 10 manually selected members (official server only). Sends one-by-one with a small delay, skips bots/duplicates, and reports sent/failed. |
+| `/invite` | DM a pre-set server invite + Cricket Avengers bot link to up to 10 manually entered user IDs (official server only, admin-only). Paste IDs separated by spaces/commas; sends one-by-one with a small delay and reports sent/failed. |
 | `/timer` | Enter an IST date (`DD/MM/YYYY`) and time (`HH:MM`), plus who to ping. When it rings, the bot pings them in the ping channel. |
 | `/twhoami` | Diagnostic: shows the user ID, roles, Administrator permission, and the admin role the bot is checking. |
 
@@ -114,4 +114,4 @@ Open the generated URL and invite it to the official server.
 - The participant list is also in-memory, but on startup the bot re-adds everyone who already holds the tournament role, so members you added earlier are preserved. `/treset` removes the role but intentionally keeps the stored list.
 - On Render's free plan the service can sleep when idle. A keep-alive ping (e.g. UptimeRobot hitting your Render URL every few minutes) helps, but a paid plan is the only guarantee for alarms that must fire exactly on time.
 - If a member's DMs are closed, `/alert` and `/invite` report how many DMs failed. No server message is sent.
-- `/invite` is intentionally limited for safety: official server only, admin-only, manual selection (max 10), no random scraping, no cross-server targeting, and a 2-second delay between DMs. Use it only for people who expect to hear from you.
+- `/invite` is intentionally limited for safety: official server only, admin-only, manually pasted user IDs only (max 10 per run), no random scraping, no auto-targeting, and a 2-second delay between DMs. Use it only for people who expect to hear from you.

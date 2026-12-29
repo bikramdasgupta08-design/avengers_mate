@@ -444,73 +444,73 @@ async def alert(
 # --------------------------------------------------------------------------- #
 # /invite
 # --------------------------------------------------------------------------- #
+def parse_user_ids(raw: str) -> list[int]:
+    """Extract unique Discord user IDs from text (space/comma/newline separated)."""
+    seen = set()
+    ids = []
+    for token in raw.replace(",", " ").replace("\n", " ").split():
+        token = token.strip().strip("<@!>")
+        if not token.isdigit():
+            continue
+        user_id = int(token)
+        if user_id in seen:
+            continue
+        seen.add(user_id)
+        ids.append(user_id)
+    return ids
+
+
 @tree.command(
     name="invite",
-    description="DM a server invite to selected members (official server only)",
+    description="DM a server invite to members by user ID (official server only)",
     guild=GUILD,
 )
 @app_commands.describe(
-    member1="Member 1",
-    member2="Member 2",
-    member3="Member 3",
-    member4="Member 4",
-    member5="Member 5",
-    member6="Member 6",
-    member7="Member 7",
-    member8="Member 8",
-    member9="Member 9",
-    member10="Member 10",
+    user_ids="User IDs to DM (space or comma separated). Max 10.",
 )
 @app_commands.check(is_admin)
-async def invite(
-    interaction: discord.Interaction,
-    member1: discord.Member = None,
-    member2: discord.Member = None,
-    member3: discord.Member = None,
-    member4: discord.Member = None,
-    member5: discord.Member = None,
-    member6: discord.Member = None,
-    member7: discord.Member = None,
-    member8: discord.Member = None,
-    member9: discord.Member = None,
-    member10: discord.Member = None,
-) -> None:
+async def invite(interaction: discord.Interaction, user_ids: str) -> None:
     await interaction.response.defer(ephemeral=True)
 
-    members = [
-        member for member in
-        (member1, member2, member3, member4, member5,
-         member6, member7, member8, member9, member10)
-        if member is not None
-    ]
-    # Remove duplicates while keeping order.
-    seen = set()
-    unique_members = []
-    for member in members:
-        if member.id in seen or member.bot:
-            continue
-        seen.add(member.id)
-        unique_members.append(member)
-    members = unique_members
+    ids = parse_user_ids(user_ids)
+    if not ids:
+        await send_private(
+            interaction,
+            "No valid user IDs found. Paste IDs like: `123456789012345678 234567890123456789`",
+        )
+        return
 
-    if not members:
-        await send_private(interaction, "Pick at least one member (bots are skipped).")
+    if len(ids) > 10:
+        await send_private(
+            interaction,
+            "Max 10 user IDs at a time. Send the next batch with another /invite.",
+        )
         return
 
     if not config.SERVER_INVITE_LINK and not config.CRICKET_AVENGERS_BOT_LINK:
         await send_private(
             interaction,
             "Invite links are not set. Add SERVER_INVITE_LINK and/or "
-            "CRICKET_AVENGERS_BOT_LINK in Render env vars or config.py.",
+            "CRICKET_AVENGERS_BOT_LINK in your host env vars or config.py.",
         )
         return
 
     sent, failed = 0, 0
-    for member in members:
-        lines = [
-            member.mention,
-            config.INVITE_MESSAGE,
-        ]
+    failed_ids = []
+    for index, user_id in enumerate(ids):
+        user = bot.get_user(user_id)
+        if user is None:
+            try:
+                user = await bot.fetch_user(user_id)
+            except (discord.NotFound, discord.HTTPException):
+                failed += 1
+                failed_ids.append(str(user_id))
+                continue
+
+        if user.bot:
+            continue
+
+        lines = [user.mention, config.INVITE_MESSAGE]
         if config.SERVER_INVITE_LINK:
             lines.append(f"Server invite: {config.SERVER_INVITE_LINK}")
         if config.CRICKET_AVENGERS_BOT_LINK:
@@ -519,7 +519,7 @@ async def invite(
         dm_text = "\n\n".join(lines)
 
         try:
-            await member.send(
+            await user.send(
                 dm_text,
                 allowed_mentions=discord.AllowedMentions(
                     users=True, roles=False, everyone=False
@@ -528,16 +528,15 @@ async def invite(
             sent += 1
         except (discord.Forbidden, discord.HTTPException):
             failed += 1
+            failed_ids.append(str(user_id))
 
-        # Small delay to avoid bursty sends.
-        if member is not members[-1]:
+        if index < len(ids) - 1:
             await asyncio.sleep(2)
 
-    await send_private(
-        interaction,
-        f"Invite DM complete. Sent: {sent}, failed: {failed}. "
-        "Only manually selected members were messaged.",
-    )
+    details = f"Invite DM complete. Sent: {sent}, failed: {failed}."
+    if failed_ids:
+        details += " Failed IDs: " + ", ".join(failed_ids[:10])
+    await send_private(interaction, details)
 
 
 # --------------------------------------------------------------------------- #
