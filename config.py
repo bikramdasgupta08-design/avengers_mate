@@ -29,8 +29,11 @@ INVITE_MESSAGE = os.getenv(
     "bot link : https://discord.com/oauth2/authorize?client_id=1558053518739505172&permissions=0&integration_type=0&scope=bot\n\n"
     "https://discord.gg/WDN9EqNpef",
 )
-SERVER_INVITE_LINK = os.getenv("SERVER_INVITE_LINK", "")
-CRICKET_AVENGERS_BOT_LINK = os.getenv("CRICKET_AVENGERS_BOT_LINK", "")
+SERVER_INVITE_LINK = os.getenv("SERVER_INVITE_LINK", "https://discord.gg/WDN9EqNpef")
+CRICKET_AVENGERS_BOT_LINK = os.getenv(
+    "CRICKET_AVENGERS_BOT_LINK",
+    "https://discord.com/oauth2/authorize?client_id=1558053518739505172&permissions=0&integration_type=0&scope=bot",
+)
 
 if not DISCORD_TOKEN:
     token_like = sorted(

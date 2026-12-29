@@ -487,11 +487,10 @@ async def invite(interaction: discord.Interaction, user_ids: str) -> None:
         )
         return
 
-    if not config.SERVER_INVITE_LINK and not config.CRICKET_AVENGERS_BOT_LINK:
+    if not (config.INVITE_MESSAGE or config.SERVER_INVITE_LINK or config.CRICKET_AVENGERS_BOT_LINK):
         await send_private(
             interaction,
-            "Invite links are not set. Add SERVER_INVITE_LINK and/or "
-            "CRICKET_AVENGERS_BOT_LINK in your host env vars or config.py.",
+            "Invite message is not set. Add INVITE_MESSAGE in config.py or your host env vars.",
         )
         return
 
