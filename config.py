@@ -17,7 +17,17 @@ PORT = int(os.getenv("PORT", "10000"))
 # Invite DM settings (edit these values for your server).
 INVITE_MESSAGE = os.getenv(
     "INVITE_MESSAGE",
-    "Hey! Join Cricket Avengers to enjoy matches, tournaments, and a friendly cricket community.",
+    "__**Cricket Avengers**__\n\n"
+    "Play Ultimate matches with Cricket Avengers !!\n\n"
+    ">  based on true cricket knowledge\n\n"
+    "__Facilities :__\n"
+    "1. Multiplayer / 1v1 / solo matches \n"
+    "2. Tournaments \n"
+    "3. Auctions + events \n"
+    "4. Live match support with AI \n\n"
+    "Made by : <@1003156847475314750> \n"
+    "bot link : https://discord.com/oauth2/authorize?client_id=1558053518739505172&permissions=0&integration_type=0&scope=bot\n\n"
+    "https://discord.gg/WDN9EqNpef",
 )
 SERVER_INVITE_LINK = os.getenv("SERVER_INVITE_LINK", "")
 CRICKET_AVENGERS_BOT_LINK = os.getenv("CRICKET_AVENGERS_BOT_LINK", "")
